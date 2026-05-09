@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>八字命理学习仪表盘</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ========================================
+   DESIGN TOKENS — BAZI THEME
+   Art direction: Classical Chinese metaphysics → Ink, Cinnabar, Parchment
+   Palette: Deep ink surfaces, cinnabar red accent
+   Typography: Noto Serif SC (display) + Noto Sans SC (body)
+   ======================================== */
+:root, [data-theme="light"] {
+  --color-bg: #f5f0e8;
+  --color-surface: #faf7f2;
+  --color-surface-2: #fff9f2;
+  --color-surface-offset: #ede8df;
+  --color-surface-offset-2: #e5dfd4;
+  --color-surface-dynamic: #d8d1c4;
+  --color-divider: #ccc6bb;
+  --color-border: #bfb8ac;
+  --color-text: #1a1714;
+  --color-text-muted: #6b6358;
+  --color-text-faint: #a89f92;
+  --color-text-inverse: #f5f0e8;
+  --color-primary: #b5341e;
+  --color-primary-hover: #8c2515;
+  --color-primary-active: #65180e;
+  --color-primary-highlight: #f0ddd8;
+  --color-gold: #c49a10;
+  --color-gold-highlight: #f0e8cc;
+  --color-jade: #2a7a5c;
+  --color-jade-highlight: #d0ead9;
+  --color-sky: #2563a8;
+  --color-sky-highlight: #d0dff0;
+  --color-purple: #6b3a9e;
+  --color-purple-highlight: #e2d4f0;
+  --font-display: "Noto Serif SC", Georgia, serif;
+  --font-body: "Noto Sans SC", "PingFang SC", sans-serif;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+  --transition-interactive: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow-sm: 0 1px 3px oklch(0.2 0.03 50 / 0.08);
+  --shadow-md: 0 4px 16px oklch(0.2 0.03 50 / 0.10);
+  --shadow-lg: 0 12px 40px oklch(0.2 0.03 50 / 0.14);
+  --sidebar-width: 260px;
+  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  --text-sm: clamp(0.875rem, 0.82rem + 0.28vw, 1rem);
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1rem + 0.6vw, 1.4rem);
+  --text-xl: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+  --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem;
+  --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+  --space-16: 4rem; --space-20: 5rem;
+}
+[data-theme="dark"] {
+  --color-bg: #13100d;
+  --color-surface: #1a1612;
+  --color-surface-2: #201c17;
+  --color-surface-offset: #1e1a15;
+  --color-surface-offset-2: #252018;
+  --color-surface-dynamic: #2f2820;
+  --color-divider: #302820;
+  --color-border: #3d3328;
+  --color-text: #e8e0d0;
+  --color-text-muted: #8a7f70;
+  --color-text-faint: #6a5f50;
+  --color-text-inverse: #13100d;
+  --color-primary: #e05a3a;
+  --color-primary-hover: #c04428;
+  --color-primary-active: #9e3018;
+  --color-primary-highlight: #3a2018;
+  --color-gold: #e8b830;
+  --color-gold-highlight: #3a3010;
+  --color-jade: #4aaa7a;
+  --color-jade-highlight: #183028;
+  --color-sky: #5a8fd4;
+  --color-sky-highlight: #1a2840;
+  --color-purple: #a060d8;
+  --color-purple-highlight: #281840;
+  --shadow-sm: 0 1px 3px oklch(0 0 0 / 0.25);
+  --shadow-md: 0 4px 16px oklch(0 0 0 / 0.35);
+  --shadow-lg: 0 12px 40px oklch(0 0 0 / 0.45);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --color-bg: #13100d; --color-surface: #1a1612; --color-surface-2: #201c17; }
+}
+
+/* ========== BASE RESET ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--space-8); -webkit-font-smoothing: antialiased; }
+body { min-height: 100dvh; font-family: var(--font-body); font-size: var(--text-base); color: var(--color-text); background: var(--color-bg); line-height: 1.7; }
+img, svg { display: block; max-width: 100%; }
+button { cursor: pointer; background: none; border: none; font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+a, button, [role="button"] { transition: color var(--transition-interactive), background var(--transition-interactive), box-shadow var(--transition-interactive); }
+table { border-collapse: collapse; width: 100%; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: var(--radius-sm); }
+h1,h2,h3,h4,h5,h6 { font-family: var(--font-display); line-height: 1.25; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+details summary { cursor: pointer; }
+details summary::-webkit-details-marker { display: none; }
+
+/* ========== LAYOUT ========== */
+.app-shell { display: flex; min-height: 100dvh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-width);
+  min-height: 100dvh;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100dvh;
+  overflow-y: auto; overflow-x: hidden;
+  flex-shrink: 0;
+  transition: width var(--transition-interactive), transform var(--transition-interactive);
+  z-index: 100;
+}
+.sidebar-header {
+  padding: var(--space-5) var(--space-4);
+  border-bottom: 1px solid var(--color-divider);
+  display: flex; align-items: center; gap: var(--space-3);
+}
+.sidebar-logo {
+  width: 36px; height: 36px; flex-shrink: 0;
+}
+.sidebar-title { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; color: var(--color-primary); line-height: 1.2; }
+.sidebar-subtitle { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 2px; }
+
+/* Progress Bar */
+.progress-header {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-divider);
+}
+.progress-label { font-size: var(--text-xs); color: var(--color-text-muted); margin-bottom: var(--space-2); display: flex; justify-content: space-between; }
+.progress-bar-track { height: 6px; background: var(--color-surface-dynamic); border-radius: var(--radius-full); overflow: hidden; }
+.progress-bar-fill { height: 100%; background: var(--color-primary); border-radius: var(--radius-full); transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+
+/* Nav */
+.sidebar-nav { padding: var(--space-3) 0; flex: 1; }
+.nav-section { margin-bottom: var(--space-2); }
+.nav-section-label {
+  font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.08em;
+  color: var(--color-text-faint); text-transform: uppercase;
+  padding: var(--space-3) var(--space-4) var(--space-1);
+}
+.nav-item {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm); color: var(--color-text-muted);
+  border-left: 3px solid transparent;
+  transition: all var(--transition-interactive);
+  cursor: pointer; width: 100%;
+}
+.nav-item:hover { color: var(--color-text); background: var(--color-surface-offset); }
+.nav-item.active { color: var(--color-primary); background: var(--color-primary-highlight); border-left-color: var(--color-primary); font-weight: 500; }
+.nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+.nav-badge { margin-left: auto; font-size: var(--text-xs); background: var(--color-primary); color: white; border-radius: var(--radius-full); padding: 1px 7px; font-weight: 600; }
+
+/* MAIN CONTENT */
+.main-content {
+  flex: 1; min-width: 0;
+  overflow-y: auto;
+  background: var(--color-bg);
+}
+.content-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-8) var(--space-20);
+}
+.page { display: none; }
+.page.active { display: block; }
+
+/* TOP BAR */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-title { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; }
+.topbar-actions { display: flex; gap: var(--space-3); align-items: center; }
+.theme-toggle {
+  width: 36px; height: 36px; border-radius: var(--radius-full);
+  background: var(--color-surface-offset); border: 1px solid var(--color-border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background var(--transition-interactive);
+  font-size: 1rem;
+}
+.theme-toggle:hover { background: var(--color-surface-dynamic); }
+
+/* ========== CONTENT BLOCKS ========== */
+.section-hero {
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-divider);
+}
+.section-hero h1 { font-size: var(--text-xl); color: var(--color-primary); margin-bottom: var(--space-2); }
+.section-hero p { color: var(--color-text-muted); max-width: 65ch; }
+
+/* Cards */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: var(--space-5);
+}
+.card-title {
+  font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700;
+  margin-bottom: var(--space-3); display: flex; align-items: center; gap: var(--space-2);
+}
+.card-title-icon { font-size: 1.2rem; }
+
+/* Block types by color */
+.block-concept { background: var(--color-primary-highlight); border-left: 4px solid var(--color-primary); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: var(--space-4) var(--space-5); margin: var(--space-4) 0; }
+.block-concept .block-label { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-primary); margin-bottom: var(--space-2); }
+.block-case { background: var(--color-gold-highlight); border-left: 4px solid var(--color-gold); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: var(--space-4) var(--space-5); margin: var(--space-4) 0; }
+.block-case .block-label { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-gold); margin-bottom: var(--space-2); }
+.block-action { background: var(--color-jade-highlight); border-left: 4px solid var(--color-jade); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: var(--space-4) var(--space-5); margin: var(--space-4) 0; }
+.block-action .block-label { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-jade); margin-bottom: var(--space-2); }
+.block-tip { background: var(--color-sky-highlight); border-left: 4px solid var(--color-sky); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: var(--space-4) var(--space-5); margin: var(--space-4) 0; }
+.block-tip .block-label { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-sky); margin-bottom: var(--space-2); }
+
+/* Details / Summary foldable */
+.foldable { margin: var(--space-4) 0; border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
+.foldable summary {
+  background: var(--color-surface-offset); padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm); font-weight: 600; color: var(--color-text);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  list-style: none;
+  transition: background var(--transition-interactive);
+}
+.foldable summary:hover { background: var(--color-surface-dynamic); }
+.foldable summary::after { content: "▸"; transition: transform var(--transition-interactive); font-size: 0.75rem; color: var(--color-text-muted); }
+.foldable[open] summary::after { transform: rotate(90deg); }
+.foldable-body { padding: var(--space-4); background: var(--color-surface-2); }
+
+/* Grids */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px,100%), 1fr)); gap: var(--space-4); }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px,100%), 1fr)); gap: var(--space-3); }
+
+/* Table */
+.styled-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); margin: var(--space-4) 0; }
+.styled-table th { background: var(--color-surface-offset); padding: var(--space-3) var(--space-4); text-align: left; font-family: var(--font-display); font-weight: 600; color: var(--color-text); border-bottom: 2px solid var(--color-primary); font-size: var(--text-sm); }
+.styled-table td { padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--color-divider); color: var(--color-text-muted); vertical-align: top; }
+.styled-table tr:hover td { background: var(--color-surface-offset); color: var(--color-text); }
+.styled-table td:first-child { font-weight: 600; color: var(--color-text); font-family: var(--font-display); }
+
+/* Tags */
+.tag { display: inline-block; padding: 2px 10px; border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 600; }
+.tag-wood { background: var(--color-jade-highlight); color: var(--color-jade); }
+.tag-fire { background: var(--color-primary-highlight); color: var(--color-primary); }
+.tag-earth { background: var(--color-gold-highlight); color: var(--color-gold); }
+.tag-metal { background: var(--color-surface-dynamic); color: var(--color-text-muted); }
+.tag-water { background: var(--color-sky-highlight); color: var(--color-sky); }
+
+/* Checklist */
+.checklist { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.checklist li { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); transition: background var(--transition-interactive); cursor: pointer; }
+.checklist li:hover { background: var(--color-surface-offset); }
+.checklist li.done { opacity: 0.6; }
+.checklist li.done .check-text { text-decoration: line-through; color: var(--color-text-muted); }
+.check-box { width: 20px; height: 20px; border-radius: var(--radius-sm); border: 2px solid var(--color-border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 2px; transition: all var(--transition-interactive); }
+.checklist li.done .check-box { background: var(--color-jade); border-color: var(--color-jade); color: white; }
+.check-text { font-size: var(--text-sm); }
+
+/* Flashcard button */
+.btn-flashcard {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-full);
+  font-size: var(--text-xs); font-weight: 600;
+  background: var(--color-surface-offset); border: 1px solid var(--color-border);
+  color: var(--color-text-muted); cursor: pointer;
+  transition: all var(--transition-interactive);
+  margin-top: var(--space-4);
+}
+.btn-flashcard:hover { background: var(--color-primary-highlight); color: var(--color-primary); border-color: var(--color-primary); }
+.btn-flashcard::before { content: "📋"; }
+
+/* Modal */
+.modal-overlay { position: fixed; inset: 0; background: oklch(0.1 0 0 / 0.7); z-index: 999; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity var(--transition-interactive); backdrop-filter: blur(4px); }
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-6); max-width: 520px; width: 90%; box-shadow: var(--shadow-lg); transform: scale(0.96); transition: transform var(--transition-interactive); }
+.modal-overlay.open .modal { transform: scale(1); }
+.modal-title { font-family: var(--font-display); font-size: var(--text-lg); margin-bottom: var(--space-4); color: var(--color-primary); }
+.modal-textarea { width: 100%; min-height: 200px; padding: var(--space-3); background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-text); resize: vertical; line-height: 1.8; }
+.modal-actions { display: flex; gap: var(--space-3); justify-content: flex-end; margin-top: var(--space-4); }
+.btn-close { padding: var(--space-2) var(--space-4); border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 600; background: var(--color-surface-offset); border: 1px solid var(--color-border); color: var(--color-text-muted); cursor: pointer; transition: all var(--transition-interactive); }
+.btn-close:hover { background: var(--color-surface-dynamic); }
+.btn-copy { padding: var(--space-2) var(--space-4); border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 600; background: var(--color-primary); color: white; cursor: pointer; transition: background var(--transition-interactive); border: none; }
+.btn-copy:hover { background: var(--color-primary-hover); }
+
+/* SVG diagrams */
+.svg-container { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); margin: var(--space-5) 0; overflow-x: auto; box-shadow: var(--shadow-sm); }
+.svg-caption { text-align: center; font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-3); }
+
+/* Tiangan grid */
+.stem-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-2); }
+.stem-card { background: var(--color-surface-offset); border-radius: var(--radius-md); padding: var(--space-3); text-align: center; border: 1px solid var(--color-border); transition: all var(--transition-interactive); }
+.stem-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.stem-char { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; margin-bottom: var(--space-1); }
+.stem-attr { font-size: var(--text-xs); color: var(--color-text-muted); }
+.stem-yang { border-top: 3px solid var(--color-primary); }
+.stem-yin { border-top: 3px solid var(--color-gold); }
+
+/* Branch grid */
+.branch-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-2); }
+.branch-card { background: var(--color-surface-offset); border-radius: var(--radius-md); padding: var(--space-2) var(--space-1); text-align: center; border: 1px solid var(--color-border); transition: all var(--transition-interactive); }
+.branch-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.branch-char { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; margin-bottom: 2px; }
+.branch-attr { font-size: var(--text-xs); color: var(--color-text-muted); }
+
+/* Shichen grid */
+.shichen-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+.shichen-item { background: var(--color-surface-offset); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--color-border); }
+.shichen-char { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; color: var(--color-primary); }
+.shichen-time { font-size: var(--text-xs); color: var(--color-text-muted); text-align: right; }
+
+/* Section heading */
+.h2 { font-family: var(--font-display); font-size: var(--text-xl); font-weight: 700; color: var(--color-text); margin: var(--space-8) 0 var(--space-4); display: flex; align-items: center; gap: var(--space-3); }
+.h2::before { content: ""; display: block; width: 4px; height: 1.4em; background: var(--color-primary); border-radius: var(--radius-full); flex-shrink: 0; }
+.h3 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 600; color: var(--color-text); margin: var(--space-5) 0 var(--space-3); }
+.text-muted { color: var(--color-text-muted); font-size: var(--text-sm); }
+p { margin-bottom: var(--space-3); }
+ul { padding-left: var(--space-5); }
+li { margin-bottom: var(--space-1); }
+strong { font-weight: 700; color: var(--color-text); }
+
+/* Mobile */
+.mobile-menu-btn { display: none; }
+@media (max-width: 768px) {
+  .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
+  .mobile-menu-btn { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: var(--color-surface-offset); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: 1rem; }
+  .content-inner { padding: var(--space-5) var(--space-4) var(--space-16); }
+  .topbar { padding: var(--space-3) var(--space-4); }
+  .stem-grid { grid-template-columns: repeat(5, 1fr); }
+  .branch-grid { grid-template-columns: repeat(4, 1fr); }
+  .shichen-grid { grid-template-columns: 1fr; }
+}
+
+/* Wuxing Five Elements visual */
+.wuxing-container { display: flex; justify-content: center; margin: var(--space-6) 0; }
+.wuxing-row { display: flex; gap: var(--space-4); flex-wrap: wrap; justify-content: center; }
+.wuxing-pill { padding: var(--space-2) var(--space-6); border-radius: var(--radius-full); font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; border: 2px solid transparent; transition: all var(--transition-interactive); cursor: default; }
+.wuxing-pill:hover { transform: scale(1.05); }
+.pill-wood { background: var(--color-jade-highlight); color: var(--color-jade); border-color: var(--color-jade); }
+.pill-fire { background: var(--color-primary-highlight); color: var(--color-primary); border-color: var(--color-primary); }
+.pill-earth { background: var(--color-gold-highlight); color: var(--color-gold); border-color: var(--color-gold); }
+.pill-metal { background: var(--color-surface-dynamic); color: var(--color-text-muted); border-color: var(--color-text-muted); }
+.pill-water { background: var(--color-sky-highlight); color: var(--color-sky); border-color: var(--color-sky); }
+
+/* Overlay sidebar close */
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: oklch(0.1 0 0 / 0.5); z-index: 99; }
+@media (max-width: 768px) { .sidebar-overlay { display: block; opacity: 0; pointer-events: none; transition: opacity var(--transition-interactive); } .sidebar-overlay.open { opacity: 1; pointer-events: all; } }
+
+/* Divider */
+.divider { height: 1px; background: var(--color-divider); margin: var(--space-6) 0; }
+</style>
+</head>
+<body>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="flashcardModal">
+  <div class="modal">
+    <div class="modal-title">📋 复习卡片</div>
+    <textarea class="modal-textarea" id="flashcardText" readonly></textarea>
+    <div class="modal-actions">
+      <button class="btn-close" onclick="closeModal()">关闭</button>
+      <button class="btn-copy" onclick="copyCard()">复制内容</button>
+    </div>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <svg class="sidebar-logo" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="八字命理">
+        <circle cx="18" cy="18" r="17" stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
+        <text x="18" y="25" text-anchor="middle" font-family="serif" font-size="18" font-weight="bold" fill="var(--color-primary)">命</text>
+      </svg>
+      <div>
+        <div class="sidebar-title">八字命理</div>
+        <div class="sidebar-subtitle">学习仪表盘</div>
+      </div>
+    </div>
+    <div class="progress-header">
+      <div class="progress-label"><span>学习进度</span><span id="progressText">0%</span></div>
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">基础理论</div>
+        <button class="nav-item active" onclick="showPage('calendar')">
+          <span class="nav-icon">📅</span><span>天文历法体系</span>
+        </button>
+        <button class="nav-item" onclick="showPage('pillars')">
+          <span class="nav-icon">⚙️</span><span>四柱排盘</span>
+        </button>
+        <button class="nav-item" onclick="showPage('mingong')">
+          <span class="nav-icon">🏠</span><span>命宫与胎元</span>
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">干支体系</div>
+        <button class="nav-item" onclick="showPage('stems')">
+          <span class="nav-icon">乾</span><span>十天干</span>
+          <span class="nav-badge">10</span>
+        </button>
+        <button class="nav-item" onclick="showPage('branches')">
+          <span class="nav-icon">坤</span><span>十二地支</span>
+          <span class="nav-badge">12</span>
+        </button>
+        <button class="nav-item" onclick="showPage('wuxing')">
+          <span class="nav-icon">☯</span><span>五行阴阳</span>
+        </button>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">核心法则</div>
+        <button class="nav-item" onclick="showPage('chonghe')">
+          <span class="nav-icon">⚡</span><span>冲合刑害</span>
+        </button>
+        <button class="nav-item" onclick="showPage('dayun')">
+          <span class="nav-icon">🔮</span><span>大运流年</span>
+        </button>
+        <button class="nav-item" onclick="showPage('progress')">
+          <span class="nav-icon">✅</span><span>学习进度</span>
+        </button>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content" id="mainContent">
+    <div class="topbar">
+      <button class="mobile-menu-btn" onclick="openSidebar()" aria-label="打开菜单">☰</button>
+      <div class="topbar-title" id="topbarTitle">天文历法体系</div>
+      <div class="topbar-actions">
+        <button class="theme-toggle" onclick="toggleTheme()" data-theme-toggle aria-label="切换主题">🌙</button>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: CALENDAR ====== -->
+    <div class="page active" id="page-calendar">
+      <div class="content-inner">
+        <div class="section-hero">
+          <h1>📅 天文历法体系</h1>
+          <p>八字命理的时间基础——公历、农历、干支历三套系统并行，理解其区别是精准排盘的前提。</p>
+        </div>
+
+        <!-- SVG 1: 三历关系图 -->
+        <div class="svg-container">
+          <svg viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-height:300px">
+            <defs>
+              <marker id="arr1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="var(--color-primary)"/>
+              </marker>
+              <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="var(--color-gold)"/>
+              </marker>
+            </defs>
+            <!-- 太阳/回归年 -->
+            <circle cx="360" cy="100" r="38" fill="var(--color-primary)" opacity="0.15" stroke="var(--color-primary)" stroke-width="2"/>
+            <text x="360" y="95" text-anchor="middle" font-size="13" fill="var(--color-primary)" font-weight="700" font-family="serif">太阳回归年</text>
+            <text x="360" y="112" text-anchor="middle" font-size="11" fill="var(--color-text-muted)" font-family="sans-serif">365.2422天</text>
+            <!-- 公历 -->
+            <rect x="40" y="190" width="140" height="64" rx="10" fill="var(--color-surface-offset)" stroke="var(--color-primary)" stroke-width="2"/>
+            <text x="110" y="216" text-anchor="middle" font-size="15" fill="var(--color-primary)" font-weight="700" font-family="serif">公历（格里历）</text>
+            <text x="110" y="234" text-anchor="middle" font-size="11" fill="var(--color-text-muted)" font-family="sans-serif">纯阳历</text>
+            <text x="110" y="248" text-anchor="middle" font-size="11" fill="var(--color-text-muted)" font-family="sans-serif">365.2425天/年</text>
+            <!-- 农历 -->
+            <rect x="290" y="190" width="140" height="64" rx="10" fill="var(--color-surface-offset)" stroke="var(--color-gold)" stroke-width="2"/>
+            <text x="360" y="216" text-anchor="middle" font-size="15" fill="var(--color-gold)" font-weight="700" font-family="serif">农历（阴阳历）</text>
+            <text x="360" y="234" text-anchor="middle" font-size="11" fill="var(--color-text-muted)" font-family="sans-serif">月相+节气</text>
+            <text x="360" y="248" text-anchor="middle" font-size="11" fill="var(--color-text-muted)" font-family="sans-serif">19年7闰</text>
+            <!-- 干支历 -->
+            <rect x="540" y="190" width="140" height="64" rx="10" fill="var(--color-surface-offset)" stroke="var(--color-jade)" stroke-width="2"/>
+            <text x="610" y="216" text-anchor="middle" font-size="15" fill="var(--color-jade)" font-weight="700" font-family="serif">干支历</text>
+            <text x="610" y="234" text-anchor="middle" font-size="11" fill="var(--color-text-muted)" font-family="sans-serif">以节气定月</text>
+            <text x="610" y="248" text-anchor="middle" font-size="11" fill="var(--color-text-muted)" font-family="sans-serif">八字排盘基础</text>
+            <!-- arrows -->
+            <line x1="320" y1="122" x2="160" y2="185" stroke="var(--color-primary)" stroke-width="1.5" marker-end="url(#arr1)"/>
+            <line x1="358" y1="138" x2="358" y2="185" stroke="var(--color-gold)" stroke-width="1.5" marker-end="url(#arr2)"/>
+            <line x1="400" y1="122" x2="560" y2="185" stroke="var(--color-jade)" stroke-width="1.5" marker-end="url(#arr2)"/>
+            <text x="360" y="175" text-anchor="middle" font-size="11" fill="var(--color-text-faint)" font-family="sans-serif">均以太阳运动为根基</text>
+          </svg>
+          <div class="svg-caption">图1：三种历法关系图 — 均以太阳回归年为根基，各有侧重</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span class="card-title-icon">☀️</span>公历（格里历）</div>
+            <div class="block-concept">
+              <div class="block-label">核心概念</div>
+              <p>以<strong>回归年</strong>（太阳连续两次经过春分点）为基础。平年365天，闰年366天。平均365.2425天/年。</p>
+            </div>
+            <details class="foldable">
+              <summary>闰年判断规则</summary>
+              <div class="foldable-body">
+                <table class="styled-table">
+                  <thead><tr><th>条件</th><th>结论</th><th>示例</th></tr></thead>
+                  <tbody>
+                    <tr><td>不能被4整除</td><td>平年</td><td>1981年</td></tr>
+                    <tr><td>能被4整除，不能被100整除</td><td>闰年</td><td>1984年</td></tr>
+                    <tr><td>能被100整除，不能被400整除</td><td>平年</td><td>1900年</td></tr>
+                    <tr><td>能被400整除</td><td>闰年</td><td>2000年</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="card-title-icon">🌙</span>农历（阴阳历）</div>
+            <div class="block-concept">
+              <div class="block-label">核心概念</div>
+              <p>以<strong>朔望月</strong>（月亮从朔到朔）为一月，兼顾节气。正式名称应为"阴阳历"。</p>
+            </div>
+            <div class="block-action">
+              <div class="block-label">关键规则</div>
+              <ul>
+                <li>小月29天，大月30天</li>
+                <li>月内有中气则为对应月，无中气为<strong>闰月</strong></li>
+                <li>平年12月（354/355天），闰年13月（383/384天）</li>
+                <li><strong>19年7闰</strong>——殷代至1911年持续使用</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">🎋</span>干支历</div>
+          <p>以<strong>节气</strong>定月，以<strong>立春</strong>定年。与农历同步纪年月，但分界点不同。<strong>八字排盘的实际历法基础。</strong></p>
+          <div class="block-tip">
+            <div class="block-label">重要提示</div>
+            <p>干支历以<strong>立春</strong>为年的分界线，而非农历正月初一。月份以<strong>节令</strong>为分界，而非初一。</p>
+          </div>
+        </div>
+
+        <h2 class="h2">二十四节气</h2>
+        <div class="block-concept">
+          <div class="block-label">节气歌诀</div>
+          <p style="font-family:var(--font-display);font-size:var(--text-lg);letter-spacing:0.1em;color:var(--color-primary)">春雨惊春清谷天，夏满芒夏暑相连。<br>秋处露秋寒霜降，冬雪雪冬小大寒。</p>
+          <p style="margin-top:var(--space-2)" class="text-muted">上半年来六廿一，下半年来八廿三。每月两气日期定，最多相差一二天。</p>
+        </div>
+
+        <!-- 24节气表 -->
+        <details class="foldable">
+          <summary>查看完整二十四节气表</summary>
+          <div class="foldable-body">
+            <table class="styled-table">
+              <thead><tr><th>节气</th><th>约公历日期</th><th>含义</th></tr></thead>
+              <tbody>
+                <tr><td>立春</td><td>2月4日前后</td><td>春季开始，万物复苏</td></tr>
+                <tr><td>雨水</td><td>2月19日前后</td><td>开始备耕生产</td></tr>
+                <tr><td>惊蛰</td><td>3月6日前后</td><td>春雷惊醒冬眠生物</td></tr>
+                <tr><td>春分</td><td>3月21日前后</td><td>昼夜等长，阳光直照赤道</td></tr>
+                <tr><td>清明</td><td>4月5日前后</td><td>气温回升，扫墓节日</td></tr>
+                <tr><td>谷雨</td><td>4月20日前后</td><td>雨生百谷，播种季节</td></tr>
+                <tr><td>立夏</td><td>5月6日前后</td><td>夏季开始</td></tr>
+                <tr><td>小满</td><td>5月21日前后</td><td>夏收作物将要饱满</td></tr>
+                <tr><td>芒种</td><td>6月6日前后</td><td>有芒作物成熟收割</td></tr>
+                <tr><td>夏至</td><td>6月21日前后</td><td>北半球白天最长</td></tr>
+                <tr><td>小暑</td><td>7月7日前后</td><td>进入暑天，开始数伏</td></tr>
+                <tr><td>大暑</td><td>7月23日前后</td><td>全年最热时期</td></tr>
+                <tr><td>立秋</td><td>8月8日前后</td><td>秋季开始</td></tr>
+                <tr><td>处暑</td><td>8月23日前后</td><td>气温由热向冷转变</td></tr>
+                <tr><td>白露</td><td>9月8日前后</td><td>气温降低，出现露水</td></tr>
+                <tr><td>秋分</td><td>9月23日前后</td><td>昼夜等长</td></tr>
+                <tr><td>寒露</td><td>10月8日前后</td><td>深秋到来，气候寒凉</td></tr>
+                <tr><td>霜降</td><td>10月23日前后</td><td>开始降霜</td></tr>
+                <tr><td>立冬</td><td>11月7日前后</td><td>冬季开始</td></tr>
+                <tr><td>小雪</td><td>11月22日前后</td><td>开始下雪季节</td></tr>
+                <tr><td>大雪</td><td>12月7日前后</td><td>降雪较大</td></tr>
+                <tr><td>冬至</td><td>12月22日前后</td><td>北半球夜最长，数九开始</td></tr>
+                <tr><td>小寒</td><td>1月6日前后</td><td>三九前后，严寒时期</td></tr>
+                <tr><td>大寒</td><td>1月20日前后</td><td>全年最冷时期</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <h2 class="h2">时差修正体系</h2>
+        <div class="block-tip">
+          <div class="block-label">重要提示</div>
+          <p>算命用<strong>天文时间（真太阳时）</strong>，不是钟表时间。出生于时辰交界处，必须精算时差，否则"满盘皆错"。</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">1️⃣ 经度时差</div>
+            <p>全球24时区，每15度一区，每度差<strong>4分钟</strong>。中国分五时区，以北京时间（东经120°）为中原时区标准。</p>
+            <div class="block-case">
+              <div class="block-label">案例</div>
+              <p>香港位于东经114°10'，比东经120°偏西5°50'，真正经度时为 <strong>11:36:40</strong>（比北京时间晚23分20秒）。</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">2️⃣ 真太阳时差</div>
+            <p>地球公转轨道非正圆，每日并非精确24小时。每年仅<strong>4月25日、6月14日、9月1日、12月24日</strong>才恰好24小时。其余361天均有误差。</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">3️⃣ 夏令时差</div>
+          <p>部分国家和地区夏季将钟表拨快一小时（"日光节约时间"）。推算外国人八字时，须先确认当地时间制度。</p>
+        </div>
+
+        <button class="btn-flashcard" onclick="openFlashcard('calendar')">导出为复习卡片</button>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: PILLARS ====== -->
+    <div class="page" id="page-pillars">
+      <div class="content-inner">
+        <div class="section-hero">
+          <h1>⚙️ 四柱排盘法</h1>
+          <p>年柱、月柱、日柱、时柱的排法规则——八字的骨架构建。</p>
+        </div>
+
+        <!-- SVG 2: 四柱排盘流程图 -->
+        <div class="svg-container">
+          <svg viewBox="0 0 720 200" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-height:220px">
+            <defs>
+              <marker id="arr3" markerWidth="8" markerHeight="6" refX="6" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L8,3 z" fill="var(--color-primary)"/>
+              </marker>
+            </defs>
+            <!-- Steps -->
+            <rect x="20" y="70" width="130" height="60" rx="10" fill="var(--color-primary-highlight)" stroke="var(--color-primary)" stroke-width="2"/>
+            <text x="85" y="96" text-anchor="middle" font-size="14" fill="var(--color-primary)" font-weight="700" font-family="serif">年柱</text>
+            <text x="85" y="114" text-anchor="middle" font-size="11" fill="var(--color-text-muted)" font-family="sans-serif">以立春为界</text>
+
+            <rect x="190" y="70" width="130" height="60" rx="10" fill="var(--color-gold-highlight)" stroke="var(--color-gold)" stroke-width="2"/>
+            <text x="255" y="96" text-anchor="middle" font-size="14" fill="var(--color-gold)" font-weight="700" font-family="serif">月柱</text>
+            <text x="255" y="114" text-anchor="middle" font-size="11" fill="var(--color-text-muted)" font-family="sans-serif">以节令为界</text>
+
+            <rect x="360" y="70" width="130" height="60" rx="10" fill="var(--color-jade-highlight)" stroke="var(--color-jade)" stroke-width="2"/>
+            <text x="425" y="96" text-anchor="middle" font-size="14" fill="var(--color-jade)" font-weight="700" font-family="serif">日柱</text>
+            <text x="425" y="114" text-anchor="middle" font-size="11" fill="var(--color-text-muted)" font-family="sans-serif">以子时为界</text>
+
+            <rect x="530" y="70" width="170" height="60" rx="10" fill="var(--color-sky-highlight)" stroke="var(--color-sky)" stroke-width="2"/>
+            <text x="615" y="96" text-anchor="middle" font-size="14" fill="var(--color-sky)" font-weight="700" font-family="serif">时柱</text>
+            <text x="615" y="114" text-anchor="middle" font-size="11" fill="var(--color-text-muted)" font-family="sans-serif">十二时辰对应</text>
+
+            <!-- Arrows -->
+            <line x1="152" y1="100" x2="186" y2="100" stroke="var(--color-primary)" stroke-width="2" marker-end="url(#arr3)"/>
+            <line x1="322" y1="100" x2="356" y2="100" stroke="var(--color-primary)" stroke-width="2" marker-end="url(#arr3)"/>
+            <line x1="492" y1="100" x2="526" y2="100" stroke="var(--color-primary)" stroke-width="2" marker-end="url(#arr3)"/>
+
+            <!-- Result -->
+            <rect x="220" y="152" width="280" height="36" rx="8" fill="var(--color-surface-offset)" stroke="var(--color-border)" stroke-width="1.5"/>
+            <text x="360" y="175" text-anchor="middle" font-size="13" fill="var(--color-text)" font-weight="700" font-family="serif">八个字 = 四柱完成</text>
+          </svg>
+          <div class="svg-caption">图2：四柱八字排盘流程图</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">📅 年柱</div>
+            <div class="block-concept">
+              <div class="block-label">核心规则</div>
+              <p>年的分界线是<strong>立春交节时刻</strong>，不是正月初一。</p>
+            </div>
+            <div class="block-case">
+              <div class="block-label">案例</div>
+              <p>某人2000年2月4日22:17生，该年立春在2000年2月4日20:32。因已过立春，年柱为<strong>庚辰</strong>，而非己卯。</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">🌿 月柱</div>
+            <div class="block-concept">
+              <div class="block-label">月柱对应表</div>
+              <table class="styled-table">
+                <thead><tr><th>月份</th><th>地支</th><th>节令范围</th></tr></thead>
+                <tbody>
+                  <tr><td>正月（一月）</td><td>寅</td><td>立春→惊蛰</td></tr>
+                  <tr><td>二月</td><td>卯</td><td>惊蛰→清明</td></tr>
+                  <tr><td>三月</td><td>辰</td><td>清明→立夏</td></tr>
+                  <tr><td>四月</td><td>巳</td><td>立夏→芒种</td></tr>
+                  <tr><td>五月</td><td>午</td><td>芒种→小暑</td></tr>
+                  <tr><td>六月</td><td>未</td><td>小暑→立秋</td></tr>
+                  <tr><td>七月</td><td>申</td><td>立秋→白露</td></tr>
+                  <tr><td>八月</td><td>酉</td><td>白露→寒露</td></tr>
+                  <tr><td>九月</td><td>戌</td><td>寒露→立冬</td></tr>
+                  <tr><td>十月</td><td>亥</td><td>立冬→大雪</td></tr>
+                  <tr><td>十一月</td><td>子</td><td>大雪→小寒</td></tr>
+                  <tr><td>十二月</td><td>丑</td><td>小寒→立春</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="block-action">
+              <div class="block-label">年上起月歌诀</div>
+              <p style="font-family:var(--font-display);letter-spacing:0.05em;color:var(--color-jade)">甲己之年丙作首，乙庚之岁戊为头。<br>丙辛必定寻庚上，丁壬壬位顺行流。<br>更有戊癸何方觅，甲寅之上好追求。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">☀️ 日柱</div>
+            <p>日柱须查<strong>万年历</strong>。干支记日每60天一循环，自鲁隐公三年（前722年）至今从未间断，是人类最长记日法。</p>
+            <div class="block-tip">
+              <div class="block-label">分界点</div>
+              <p>以<strong>子时</strong>（23:00）划分，并非午夜12点。23:59前属当日夜子时，23:59后属次日子时。</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">🕐 时柱与十二时辰</div>
+            <div class="shichen-grid">
+              <div class="shichen-item"><span class="shichen-char">子</span><span class="shichen-time">23:00<br>~01:00</span></div>
+              <div class="shichen-item"><span class="shichen-char">丑</span><span class="shichen-time">01:00<br>~03:00</span></div>
+              <div class="shichen-item"><span class="shichen-char">寅</span><span class="shichen-time">03:00<br>~05:00</span></div>
+              <div class="shichen-item"><span class="shichen-char">卯</span><span class="shichen-time">05:00<br>~07:00</span></div>
+              <div class="shichen-item"><span class="shichen-char">辰</span><span class="shichen-time">07:00<br>~09:00</span></div>
+              <div class="shichen-item"><span class="shichen-char">巳</span><span class="shichen-time">09:00<br>~11:00</span></div>
+              <div class="shichen-item"><span class="shichen-char">午</span><span class="shichen-time">11:00<br>~13:00</span></div>
+              <div class="shichen-item"><span class="shichen-char">未</span><span class="shichen-time">13:00<br>~15:00</span></div>
+              <div class="shichen-item"><span class="shichen-char">申</span><span class="shichen-time">15:00<br>~17:00</span></div>
+              <div class="shichen-item"><span class="shichen-char">酉</span><span class="shichen-time">17:00<br>~19:00</span></div>
+              <div class="shichen-item"><span class="shichen-char">戌</span><span class="shichen-time">19:00<br>~21:00</span></div>
+              <div class="shichen-item"><span class="shichen-char">亥</span><span class="shichen-time">21:00<br>~23:00</span></div>
+            </div>
+            <div class="block-action" style="margin-top:var(--space-4)">
+              <div class="block-label">日上起时歌诀</div>
+              <p style="font-family:var(--font-display);font-size:var(--text-sm);color:var(--color-jade)">甲己还加甲，乙庚丙作初。<br>丙辛从戊起，丁壬庚子居。<br>戊癸何方发，壬子是真踪。</p>
+            </div>
+          </div>
+        </div>
+
+        <details class="foldable">
+          <summary>夜子时特殊处理（进阶）</summary>
+          <div class="foldable-body">
+            <p>23:00~24:00为<strong>夜子时</strong>（属当日），00:00~01:00为<strong>正子时</strong>（属次日）。夜子时遁干需在亥时之后再加一位。</p>
+            <div class="block-case">
+              <div class="block-label">例题</div>
+              <p>丙午年庚寅月乙丑日，23点后24点前（夜子时）生。乙日正子时起丙子，依次顺数……至丁亥，夜子时即为<strong>戊子</strong>时。</p>
+            </div>
+          </div>
+        </details>
+
+        <button class="btn-flashcard" onclick="openFlashcard('pillars')">导出为复习卡片</button>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: MINGONG ====== -->
+    <div class="page" id="page-mingong">
+      <div class="content-inner">
+        <div class="section-hero">
+          <h1>🏠 命宫与胎元</h1>
+          <p>"神无庙无所归，人无室无所栖，命无宫无所主。"——三命通会</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">🏛️ 命宫</div>
+            <div class="block-concept">
+              <div class="block-label">起法</div>
+              <p>以<strong>子位为正月</strong>，亥为二月，戌为三月……逆数至丑为十二月。然后把生时落在生月支上，顺数至卯，卯即为命宫。天干按生年起月法定出。</p>
+            </div>
+            <div class="block-case">
+              <div class="block-label">案例</div>
+              <p>1998年五月十七日寅时生：子→亥→戌→酉→申（五月），申上起寅时顺数至酉，<strong>酉为命宫支</strong>。1998戊寅年酉位天干为辛，故命宫为<strong>辛酉</strong>。</p>
+            </div>
+            <div class="block-action">
+              <div class="block-label">吉凶原则</div>
+              <ul>
+                <li>宜<strong>生旺</strong>，不宜衰</li>
+                <li>宜与年命相<strong>生合</strong></li>
+                <li>不宜刑冲克害</li>
+              </ul>
+            </div>
+            <details class="foldable">
+              <summary>十二命宫宫垣与职业倾向</summary>
+              <div class="foldable-body">
+                <table class="styled-table">
+                  <thead><tr><th>命宫</th><th>主星/五行</th><th>宜从事行业</th></tr></thead>
+                  <tbody>
+                    <tr><td>子丑宫</td><td>土星之垣</td><td>农林、矿产、工程、建筑、地质</td></tr>
+                    <tr><td>寅亥宫</td><td>木星之垣</td><td>法律、经济、医学、慈善、宗教</td></tr>
+                    <tr><td>卯戌宫</td><td>火星之垣</td><td>化工、机械、土木、兵工</td></tr>
+                    <tr><td>辰酉宫</td><td>金星之垣</td><td>文艺、书画、音乐、美术、装饰</td></tr>
+                    <tr><td>巳申宫</td><td>水星之垣</td><td>文科、文化教育事业</td></tr>
+                    <tr><td>午宫</td><td>太阳之垣</td><td>政治，士农工商皆宜</td></tr>
+                    <tr><td>未宫</td><td>太阴之垣</td><td>商科、航运、流动工商业</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+          <div class="card">
+            <div class="card-title">🌱 胎元</div>
+            <div class="block-concept">
+              <div class="block-label">起法</div>
+              <p>生月天干进一位 + 生月地支进三位 = 胎元干支</p>
+            </div>
+            <div class="block-case">
+              <div class="block-label">案例</div>
+              <p>1998年八月（辛酉月）生：辛进一位→<strong>壬</strong>，酉进三位→<strong>子</strong>，胎元为<strong>壬子</strong>。</p>
+            </div>
+            <div class="block-action">
+              <div class="block-label">吉凶断诀</div>
+              <ul>
+                <li>胎元<strong>生命</strong>为吉，克命不利</li>
+                <li>胎月见贵，必受福荫；刑冲破害，决主艰辛</li>
+                <li>干支与生时纳音<strong>相生</strong>→主长寿</li>
+                <li>干支与生时刑战克害→主寿短</li>
+                <li>胎元<strong>临帝旺</strong>→必然高寿</li>
+              </ul>
+            </div>
+            <div class="block-tip">
+              <div class="block-label">鬼谷子论胎元</div>
+              <p style="font-family:var(--font-display)">"胎中如有禄，生在富贵家，或值空亡中，贫穷起怨嗟。"</p>
+            </div>
+          </div>
+        </div>
+        <button class="btn-flashcard" onclick="openFlashcard('mingong')">导出为复习卡片</button>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: STEMS ====== -->
+    <div class="page" id="page-stems">
+      <div class="content-inner">
+        <div class="section-hero">
+          <h1>乾 十天干</h1>
+          <p>天干共十字，分五阳五阴，配合五行。天干是四柱的"天元"。</p>
+        </div>
+        <div class="stem-grid">
+          <div class="stem-card stem-yang"><div class="stem-char" style="color:var(--color-jade)">甲</div><div class="stem-attr">阳木</div></div>
+          <div class="stem-card stem-yin"><div class="stem-char" style="color:var(--color-jade)">乙</div><div class="stem-attr">阴木</div></div>
+          <div class="stem-card stem-yang"><div class="stem-char" style="color:var(--color-primary)">丙</div><div class="stem-attr">阳火</div></div>
+          <div class="stem-card stem-yin"><div class="stem-char" style="color:var(--color-primary)">丁</div><div class="stem-attr">阴火</div></div>
+          <div class="stem-card stem-yang"><div class="stem-char" style="color:var(--color-gold)">戊</div><div class="stem-attr">阳土</div></div>
+          <div class="stem-card stem-yin"><div class="stem-char" style="color:var(--color-gold)">己</div><div class="stem-attr">阴土</div></div>
+          <div class="stem-card stem-yang"><div class="stem-char" style="color:var(--color-text-muted)">庚</div><div class="stem-attr">阳金</div></div>
+          <div class="stem-card stem-yin"><div class="stem-char" style="color:var(--color-text-muted)">辛</div><div class="stem-attr">阴金</div></div>
+          <div class="stem-card stem-yang"><div class="stem-char" style="color:var(--color-sky)">壬</div><div class="stem-attr">阳水</div></div>
+          <div class="stem-card stem-yin"><div class="stem-char" style="color:var(--color-sky)">癸</div><div class="stem-attr">阴水</div></div>
+        </div>
+        <div class="divider"></div>
+        <h2 class="h2">天干五合</h2>
+        <table class="styled-table">
+          <thead><tr><th>合局</th><th>甲</th><th>乙</th><th>丙</th><th>丁</th><th>戊</th><th>己</th><th>庚</th><th>辛</th><th>壬</th><th>癸</th></tr></thead>
+          <tbody>
+            <tr><td>合化</td><td>甲己→土</td><td>乙庚→金</td><td>丙辛→水</td><td>丁壬→木</td><td>戊癸→火</td><td colspan="5" style="color:var(--color-text-faint)">同上</td></tr>
+          </tbody>
+        </table>
+        <div class="block-concept">
+          <div class="block-label">天干化合要则</div>
+          <ul>
+            <li>两干相邻且无间隔方可合</li>
+            <li>合而能化须有<strong>得令旺气</strong>支持</li>
+            <li>暗合（隔位）：合而不化，只作配合论</li>
+          </ul>
+        </div>
+        <div class="block-tip">
+          <div class="block-label">天干相冲</div>
+          <p>甲庚冲、乙辛冲、丙壬冲、丁癸冲（共四对）。相冲为相克之极，官杀比劫逢冲影响最重。</p>
+        </div>
+        <button class="btn-flashcard" onclick="openFlashcard('stems')">导出为复习卡片</button>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: BRANCHES ====== -->
+    <div class="page" id="page-branches">
+      <div class="content-inner">
+        <div class="section-hero">
+          <h1>坤 十二地支</h1>
+          <p>地支共十二字，对应十二月、十二时辰、十二生肖。地支是四柱的"地元"。</p>
+        </div>
+        <div class="branch-grid">
+          <div class="branch-card"><div class="branch-char" style="color:var(--color-sky)">子</div><div class="branch-attr">阳水·鼠</div></div>
+          <div class="branch-card"><div class="branch-char" style="color:var(--color-gold)">丑</div><div class="branch-attr">阴土·牛</div></div>
+          <div class="branch-card"><div class="branch-char" style="color:var(--color-jade)">寅</div><div class="branch-attr">阳木·虎</div></div>
+          <div class="branch-card"><div class="branch-char" style="color:var(--color-jade)">卯</div><div class="branch-attr">阴木·兔</div></div>
+          <div class="branch-card"><div class="branch-char" style="color:var(--color-gold)">辰</div><div class="branch-attr">阳土·龙</div></div>
+          <div class="branch-card"><div class="branch-char" style="color:var(--color-primary)">巳</div><div class="branch-attr">阴火·蛇</div></div>
+          <div class="branch-card"><div class="branch-char" style="color:var(--color-primary)">午</div><div class="branch-attr">阳火·马</div></div>
+          <div class="branch-card"><div class="branch-char" style="color:var(--color-gold)">未</div><div class="branch-attr">阴土·羊</div></div>
+          <div class="branch-card"><div class="branch-char" style="color:var(--color-text-muted)">申</div><div class="branch-attr">阳金·猴</div></div>
+          <div class="branch-card"><div class="branch-char" style="color:var(--color-text-muted)">酉</div><div class="branch-attr">阴金·鸡</div></div>
+          <div class="branch-card"><div class="branch-char" style="color:var(--color-gold)">戌</div><div class="branch-attr">阳土·狗</div></div>
+          <div class="branch-card"><div class="branch-char" style="color:var(--color-sky)">亥</div><div class="branch-attr">阴水·猪</div></div>
+        </div>
+        <div class="divider"></div>
+        <h2 class="h2">地支关系速查</h2>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">🤝 三合局</div>
+            <table class="styled-table">
+              <thead><tr><th>合局</th><th>三支</th><th>化五行</th></tr></thead>
+              <tbody>
+                <tr><td>申子辰</td><td>申·子·辰</td><td><span class="tag tag-water">水局</span></td></tr>
+                <tr><td>亥卯未</td><td>亥·卯·未</td><td><span class="tag tag-wood">木局</span></td></tr>
+                <tr><td>寅午戌</td><td>寅·午·戌</td><td><span class="tag tag-fire">火局</span></td></tr>
+                <tr><td>巳酉丑</td><td>巳·酉·丑</td><td><span class="tag tag-metal">金局</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-title">⚔️ 六冲</div>
+            <table class="styled-table">
+              <thead><tr><th>冲对</th></tr></thead>
+              <tbody>
+                <tr><td>子午冲 · 丑未冲 · 寅申冲</td></tr>
+                <tr><td>卯酉冲 · 辰戌冲 · 巳亥冲</td></tr>
+              </tbody>
+            </table>
+            <div class="block-tip" style="margin-top:var(--space-3)">
+              <div class="block-label">冲的要义</div>
+              <p>相冲则动，财官逢冲主变动迁移；日时相冲，家宅不宁。</p>
+            </div>
+          </div>
+        </div>
+        <details class="foldable">
+          <summary>地支三会局 / 六合 / 相刑 / 相害</summary>
+          <div class="foldable-body">
+            <div class="grid-2">
+              <div>
+                <strong>三会局（方位局）</strong>
+                <table class="styled-table" style="margin-top:var(--space-2)">
+                  <thead><tr><th>会局</th><th>三支</th><th>方位</th></tr></thead>
+                  <tbody>
+                    <tr><td>寅卯辰</td><td>寅·卯·辰</td><td>东方木</td></tr>
+                    <tr><td>巳午未</td><td>巳·午·未</td><td>南方火</td></tr>
+                    <tr><td>申酉戌</td><td>申·酉·戌</td><td>西方金</td></tr>
+                    <tr><td>亥子丑</td><td>亥·子·丑</td><td>北方水</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <strong>六合</strong>
+                <table class="styled-table" style="margin-top:var(--space-2)">
+                  <thead><tr><th>合对</th><th>化</th></tr></thead>
+                  <tbody>
+                    <tr><td>子丑合</td><td>土</td></tr>
+                    <tr><td>寅亥合</td><td>木</td></tr>
+                    <tr><td>卯戌合</td><td>火</td></tr>
+                    <tr><td>辰酉合</td><td>金</td></tr>
+                    <tr><td>巳申合</td><td>水</td></tr>
+                    <tr><td>午未合</td><td>土</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </details>
+        <button class="btn-flashcard" onclick="openFlashcard('branches')">导出为复习卡片</button>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: WUXING ====== -->
+    <div class="page" id="page-wuxing">
+      <div class="content-inner">
+        <div class="section-hero">
+          <h1>☯ 五行阴阳</h1>
+          <p>木火土金水——宇宙万物的五种基本运动形态，生克制化构成命理分析的逻辑底层。</p>
+        </div>
+        <div class="wuxing-container">
+          <div class="wuxing-row">
+            <div class="wuxing-pill pill-wood">木</div>
+            <div class="wuxing-pill pill-fire">火</div>
+            <div class="wuxing-pill pill-earth">土</div>
+            <div class="wuxing-pill pill-metal">金</div>
+            <div class="wuxing-pill pill-water">水</div>
+          </div>
+        </div>
+        <table class="styled-table">
+          <thead><tr><th>五行</th><th>象征</th><th>天干</th><th>地支</th><th>方位</th><th>季节</th><th>脏腑</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag tag-wood">木</span></td><td>生长、条达、升发</td><td>甲乙</td><td>寅卯</td><td>东</td><td>春</td><td>肝胆</td></tr>
+            <tr><td><span class="tag tag-fire">火</span></td><td>温热、上炎、光明</td><td>丙丁</td><td>巳午</td><td>南</td><td>夏</td><td>心小肠</td></tr>
+            <tr><td><span class="tag tag-earth">土</span></td><td>承载、化育、厚重</td><td>戊己</td><td>辰戌丑未</td><td>中</td><td>四季</td><td>脾胃</td></tr>
+            <tr><td><span class="tag tag-metal">金</span></td><td>肃降、收敛、坚固</td><td>庚辛</td><td>申酉</td><td>西</td><td>秋</td><td>肺大肠</td></tr>
+            <tr><td><span class="tag tag-water">水</span></td><td>滋润、下行、闭藏</td><td>壬癸</td><td>亥子</td><td>北</td><td>冬</td><td>肾膀胱</td></tr>
+          </tbody>
+        </table>
+        <div class="divider"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">🔄 五行相生</div>
+            <div class="block-jade" style="background:var(--color-jade-highlight);border-left:4px solid var(--color-jade);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:var(--space-4) var(--space-5)">
+              <p style="font-family:var(--font-display);font-size:var(--text-lg);color:var(--color-jade);letter-spacing:0.1em">木生火 → 火生土 → 土生金 → 金生水 → 水生木</p>
+            </div>
+            <p style="margin-top:var(--space-3)" class="text-muted">相生为顺，表示资生、助长关系，如母生子。</p>
+          </div>
+          <div class="card">
+            <div class="card-title">⚔️ 五行相克</div>
+            <div class="block-concept">
+              <div class="block-label">相克顺序</div>
+              <p style="font-family:var(--font-display);font-size:var(--text-lg);color:var(--color-primary);letter-spacing:0.1em">木克土 → 土克水 → 水克火 → 火克金 → 金克木</p>
+            </div>
+            <p class="text-muted">相克为逆，表示制约、压制关系。过克为害，适度为制化。</p>
+          </div>
+        </div>
+        <div class="block-action">
+          <div class="block-label">行业与方位对应（四柱五行宜忌）</div>
+          <table class="styled-table">
+            <thead><tr><th>五行喜用</th><th>宜从事行业</th><th>宜居方位</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tag tag-wood">木</span></td><td>林业、文教、纸业、文具、出版</td><td>东方</td></tr>
+              <tr><td><span class="tag tag-fire">火</span></td><td>电力、化工、烟火、餐饮、娱乐</td><td>南方</td></tr>
+              <tr><td><span class="tag tag-earth">土</span></td><td>房地产、农业、建筑、矿产</td><td>中央</td></tr>
+              <tr><td><span class="tag tag-metal">金</span></td><td>金融、机械、汽车、冶金、IT硬件</td><td>西方</td></tr>
+              <tr><td><span class="tag tag-water">水</span></td><td>航运、水利、饮品、旅游、贸易</td><td>北方</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <button class="btn-flashcard" onclick="openFlashcard('wuxing')">导出为复习卡片</button>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: CHONGHE ====== -->
+    <div class="page" id="page-chonghe">
+      <div class="content-inner">
+        <div class="section-hero">
+          <h1>⚡ 冲合刑害</h1>
+          <p>天干地支之间的互动关系——命局中最重要的动态力量，决定命盘的变化与能量。</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">🤝 天干五合</div>
+            <table class="styled-table">
+              <thead><tr><th>合化</th><th>化神</th></tr></thead>
+              <tbody>
+                <tr><td>甲己合</td><td><span class="tag tag-earth">化土</span></td></tr>
+                <tr><td>乙庚合</td><td><span class="tag tag-metal">化金</span></td></tr>
+                <tr><td>丙辛合</td><td><span class="tag tag-water">化水</span></td></tr>
+                <tr><td>丁壬合</td><td><span class="tag tag-wood">化木</span></td></tr>
+                <tr><td>戊癸合</td><td><span class="tag tag-fire">化火</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-title">⚔️ 天干四冲</div>
+            <table class="styled-table">
+              <thead><tr><th>冲对</th><th>五行克制</th></tr></thead>
+              <tbody>
+                <tr><td>甲庚相冲</td><td>庚（金）克甲（木）</td></tr>
+                <tr><td>乙辛相冲</td><td>辛（金）克乙（木）</td></tr>
+                <tr><td>丙壬相冲</td><td>壬（水）克丙（火）</td></tr>
+                <tr><td>丁癸相冲</td><td>癸（水）克丁（火）</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">🔺 地支相刑</div>
+          <table class="styled-table">
+            <thead><tr><th>刑类</th><th>地支</th><th>主事</th></tr></thead>
+            <tbody>
+              <tr><td>持势之刑</td><td>寅刑巳、巳刑申、申刑寅</td><td>主争斗、官非、手术</td></tr>
+              <tr><td>无恩之刑</td><td>丑刑戌、戌刑未、未刑丑</td><td>主恩怨、纠纷</td></tr>
+              <tr><td>无礼之刑</td><td>子刑卯、卯刑子</td><td>主桃花是非</td></tr>
+              <tr><td>自刑</td><td>辰辰、午午、酉酉、亥亥</td><td>主自我伤害</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">🔗 地支六害</div>
+          <p class="text-muted">子未害、丑午害、寅巳害、卯辰害、申亥害、酉戌害。主阻隔、小人、波折。力度弱于冲，但持久。</p>
+        </div>
+        <div class="block-concept">
+          <div class="block-label">会局合冲总论要则</div>
+          <ul>
+            <li>三合、三会力量大于六合</li>
+            <li>有合必须细察<strong>是否能化</strong>（需得令方可化）</li>
+            <li>冲而有合，冲力减弱；合而逢冲，合局被破</li>
+            <li>刑害力量最弱，但在流年大运中仍需注意</li>
+          </ul>
+        </div>
+        <button class="btn-flashcard" onclick="openFlashcard('chonghe')">导出为复习卡片</button>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: DAYUN ====== -->
+    <div class="page" id="page-dayun">
+      <div class="content-inner">
+        <div class="section-hero">
+          <h1>🔮 大运与流年</h1>
+          <p>命是骨架，运是血肉——大运是人生阶段的大背景，流年是每年的具体遭遇。</p>
+        </div>
+        <div class="card">
+          <div class="card-title">🕐 排大运法</div>
+          <div class="block-concept">
+            <div class="block-label">起运年龄计算</div>
+            <ul>
+              <li>阳年生男、阴年生女：<strong>顺数</strong>至下一节气</li>
+              <li>阴年生男、阳年生女：<strong>逆数</strong>至上一节气</li>
+              <li>计算出生日至下一节气（或上一节气）的天数，<strong>每3天=1岁</strong>起运</li>
+            </ul>
+          </div>
+          <div class="block-action">
+            <div class="block-label">大运排法</div>
+            <p>从月柱起运，顺（或逆）排，每柱管10年。大运天干管前5年，地支管后5年。</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 岁运总论</div>
+          <div class="grid-2" style="margin-top:0">
+            <div class="block-concept" style="margin:0">
+              <div class="block-label">大运（十年大背景）</div>
+              <ul>
+                <li>大运影响十年整体趋势</li>
+                <li>大运喜用则整体顺遂</li>
+                <li>大运忌神则总体不利</li>
+                <li>大运十年中前5年看天干，后5年看地支</li>
+              </ul>
+            </div>
+            <div class="block-action" style="margin:0">
+              <div class="block-label">流年（每年具体事件）</div>
+              <ul>
+                <li>流年为年度具体触发点</li>
+                <li>流年须与大运配合看</li>
+                <li>流年冲动命局六亲宫位则主相应事</li>
+                <li>好大运+好流年=人生高峰</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="block-tip">
+          <div class="block-label">大运流年交互原则</div>
+          <ul>
+            <li>大运为总背景，流年为导火索——大运好坏是基础，流年只是触发器</li>
+            <li>大运忌神流年又来忌神——祸事重叠，凶中之凶</li>
+            <li>大运喜用流年忌神——小凶，不影响大局</li>
+            <li>大运忌神流年喜用——小吉，难改总体不顺</li>
+          </ul>
+        </div>
+        <button class="btn-flashcard" onclick="openFlashcard('dayun')">导出为复习卡片</button>
+      </div>
+    </div>
+
+    <!-- ====== PAGE: PROGRESS ====== -->
+    <div class="page" id="page-progress">
+      <div class="content-inner">
+        <div class="section-hero">
+          <h1>✅ 学习进度检查清单</h1>
+          <p>勾选已理解的知识点，系统将自动更新你的学习进度。</p>
+        </div>
+        <div class="card">
+          <div class="card-title">📅 天文历法基础</div>
+          <ul class="checklist" id="checklist-1">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">理解公历（格里历）的构成原则和闰年判断规则</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">掌握农历（阴阳历）的特点：朔望月、闰月规则、19年7闰</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">理解干支历与农历的区别：以节气定月而非初一</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">背会二十四节气歌诀及其对应公历日期</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">掌握三种时差修正：经度时差、真太阳时差、夏令时差</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">⚙️ 四柱排盘</div>
+          <ul class="checklist" id="checklist-2">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">年柱：以立春为界而非正月初一</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">月柱：十二月令与地支对应表（寅月至丑月）</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">月柱：年上起月歌诀（甲己丙作首……）</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">日柱：查万年历，以子时（23点）为日分界</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">时柱：十二时辰对应钟表时间</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">日上起时歌诀（甲己还加甲……）</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">夜子时与正子时的区别及处理方法</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">🏠 命宫与胎元</div>
+          <ul class="checklist" id="checklist-3">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">命宫起法：子位正月逆数，生时在生月顺数至卯</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">十二命宫宫垣与对应星宿、职业倾向</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">胎元起法：生月天干进一位+地支进三位</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">胎元吉凶断诀：生命吉，克命凶，临帝旺高寿</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">乾坤 天干地支体系</div>
+          <ul class="checklist" id="checklist-4">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">十天干顺序与阴阳五行属性</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">十二地支顺序与阴阳五行属性及生肖</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">五行相生相克顺序</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">天干五合及化神（甲己化土等）</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">地支六冲、三合局、三会局</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">地支六合、相刑、相害</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">🔮 大运流年</div>
+          <ul class="checklist" id="checklist-5">
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">大运起运年龄计算方法（顺逆推法）</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">大运天干管前5年、地支管后5年</span></li>
+            <li onclick="toggleCheck(this)"><div class="check-box">✓</div><span class="check-text">大运与流年配合看命的原则</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main-content -->
+</div><!-- end app-shell -->
+
+<script>
+// ===== STATE =====
+let currentPage = 'calendar';
+const titles = {
+  calendar: '天文历法体系',
+  pillars: '四柱排盘',
+  mingong: '命宫与胎元',
+  stems: '十天干',
+  branches: '十二地支',
+  wuxing: '五行阴阳',
+  chonghe: '冲合刑害',
+  dayun: '大运流年',
+  progress: '学习进度'
+};
+
+const flashcards = {
+  calendar: `【天文历法 — 复习卡片】
+
+▶ 公历：以回归年为基础，平年365天，闰年366天（被4整除且不被100整除；或被400整除）。
+
+▶ 农历：阴阳历，以朔望月定月，以中气定月名，无中气为闰月，19年7闰。
+
+▶ 干支历：以节气定月（非初一），以立春定年（非正月初一）。
+
+▶ 三种时差：① 经度时差（每度4分钟）② 真太阳时差（地球非正圆轨道）③ 夏令时差。
+
+▶ 中原时区：东经120°，香港（114°10'）真太阳时比北京晚23分20秒。
+
+▶ 节气歌：春雨惊春清谷天，夏满芒夏暑相连，秋处露秋寒霜降，冬雪雪冬小大寒。`,
+
+  pillars: `【四柱排盘 — 复习卡片】
+
+▶ 年柱：以立春交节时刻为界，非正月初一。
+
+▶ 月柱：以节令为界，非初一。正月寅、二月卯……十二月丑。
+
+▶ 年上起月歌：甲己丙作首，乙庚戊为头，丙辛寻庚上，丁壬壬位流，戊癸甲寅求。
+
+▶ 日柱：查万年历，以23点（子时）为日分界。
+
+▶ 时柱：子时23-1点，丑时1-3点……亥时21-23点。
+
+▶ 日上起时歌：甲己加甲，乙庚丙作初，丙辛从戊起，丁壬庚子居，戊癸壬子踪。
+
+▶ 夜子时（23-24点）属当日，正子时（0-1点）属次日。`,
+
+  mingong: `【命宫胎元 — 复习卡片】
+
+▶ 命宫起法：子=正月逆数，找到生月地支，然后在生月支上起生时，顺数至卯。
+
+▶ 胎元起法：生月干进一位 + 生月支进三位。如辛酉月→壬子为胎元。
+
+▶ 命宫吉凶：宜生旺，宜与年命相生合，忌刑冲克害。
+
+▶ 胎元：生命吉，克命凶；与生时纳音相生主寿；临帝旺必高寿。
+
+▶ 鬼谷子：胎中如有禄，生在富贵家；或值空亡中，贫穷起怨嗟。`,
+
+  stems: `【十天干 — 复习卡片】
+
+▶ 顺序：甲乙丙丁戊己庚辛壬癸
+
+▶ 属性：甲乙木，丙丁火，戊己土，庚辛金，壬癸水；单数阳，双数阴。
+
+▶ 五合：甲己化土，乙庚化金，丙辛化水，丁壬化木，戊癸化火。
+
+▶ 化合条件：相邻无间隔，得令方能化（否则只合不化）。
+
+▶ 四冲：甲庚冲，乙辛冲，丙壬冲，丁癸冲。`,
+
+  branches: `【十二地支 — 复习卡片】
+
+▶ 顺序：子丑寅卯辰巳午未申酉戌亥
+
+▶ 五行：水水木木土火火土金金土水
+
+▶ 三合：申子辰水局，亥卯未木局，寅午戌火局，巳酉丑金局。
+
+▶ 三会：寅卯辰东方木，巳午未南方火，申酉戌西方金，亥子丑北方水。
+
+▶ 六冲：子午、丑未、寅申、卯酉、辰戌、巳亥。
+
+▶ 六合：子丑土，寅亥木，卯戌火，辰酉金，巳申水，午未土。
+
+▶ 三刑：寅巳申（持势），丑戌未（无恩），子卯（无礼），辰午酉亥自刑。`,
+
+  wuxing: `【五行阴阳 — 复习卡片】
+
+▶ 五行特性：木(生长)，火(温热)，土(承载)，金(肃降)，水(滋润)。
+
+▶ 相生：木→火→土→金→水→木（循环）。
+
+▶ 相克：木克土→土克水→水克火→火克金→金克木（循环）。
+
+▶ 行业：木=文教林业，火=电力餐饮，土=地产农业，金=金融机械，水=航运贸易。
+
+▶ 脏腑：木=肝胆，火=心小肠，土=脾胃，金=肺大肠，水=肾膀胱。`,
+
+  chonghe: `【冲合刑害 — 复习卡片】
+
+▶ 天干五合：甲己土，乙庚金，丙辛水，丁壬木，戊癸火。
+
+▶ 天干四冲：甲庚，乙辛，丙壬，丁癸。
+
+▶ 地支三刑：寅巳申（持势），丑戌未（无恩），子卯（无礼），辰午酉亥（自刑）。
+
+▶ 地支六害：子未，丑午，寅巳，卯辰，申亥，酉戌。
+
+▶ 总原则：合而能化须得令；有合冲力减；合而逢冲被破。`,
+
+  dayun: `【大运流年 — 复习卡片】
+
+▶ 起运年龄：阳男阴女顺数至下节气，阴男阳女逆数至上节气，每3天=1岁。
+
+▶ 大运排法：从月柱顺（逆）排，每柱10年，前5年看天干，后5年看地支。
+
+▶ 大运=背景；流年=触发点。
+
+▶ 大运好+流年好=人生高峰；大运忌+流年忌=祸事叠加。
+
+▶ 岁运交替：大运、流年、太岁三者同步分析，才能精准判断。`
+};
+
+// ===== NAVIGATION =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) { page.classList.add('active'); currentPage = id; }
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes("'" + id + "'"))
+      btn.classList.add('active');
+  });
+  document.getElementById('topbarTitle').textContent = titles[id] || '';
+  document.getElementById('mainContent').scrollTo({top: 0, behavior: 'smooth'});
+  closeSidebar();
+}
+
+// ===== FLASHCARD =====
+function openFlashcard(pageId) {
+  const text = flashcards[pageId] || '暂无复习卡片内容。';
+  document.getElementById('flashcardText').value = text;
+  document.getElementById('flashcardModal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('flashcardModal').classList.remove('open');
+}
+function copyCard() {
+  const ta = document.getElementById('flashcardText');
+  ta.select();
+  try { document.execCommand('copy'); } catch(e) { navigator.clipboard.writeText(ta.value); }
+  const btn = document.querySelector('.btn-copy');
+  btn.textContent = '✓ 已复制';
+  setTimeout(() => { btn.textContent = '复制内容'; }, 1800);
+}
+document.getElementById('flashcardModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ===== PROGRESS =====
+function toggleCheck(el) {
+  el.classList.toggle('done');
+  updateProgress();
+}
+function updateProgress() {
+  const all = document.querySelectorAll('.checklist li');
+  const done = document.querySelectorAll('.checklist li.done');
+  const pct = all.length > 0 ? Math.round((done.length / all.length) * 100) : 0;
+  document.getElementById('progressText').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// ===== THEME =====
+function toggleTheme() {
+  const html = document.documentElement;
+  const current = html.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  document.querySelector('.theme-toggle').textContent = next === 'dark' ? '🌙' : '☀️';
+}
+
+// ===== MOBILE SIDEBAR =====
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+// Init
+updateProgress();
+</script>
+</body>
+</html>
